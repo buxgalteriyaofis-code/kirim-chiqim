@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3f9b6e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Kirim-chiqim daftari</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: do'stona, yengil, mobil byudjet ilovasi.
    IDEA: cho'ntak hamyoni: markazda xarajat doirasi, atrofida kategoriya kartochkalari.
@@ -19,7 +19,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#eef8f2,#0e1713);--card:light-dark(#ffffff,#16221c);--ink:light-dark(#163126,#e6f2eb);--mut:light-dark(#5f7a6c,#93ab9e);--line:light-dark(#dcebe2,#24352c);--soft:light-dark(#f3faf6,#1b2a22);--g:light-dark(#3f9b6e,#3f9b6e);--gd:light-dark(#2f7d57,#2f7d57);--in:light-dark(#2f9a64,#5cc08f);--out:light-dark(#e5534b,#ff7d75)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,"Segoe UI",Roboto,system-ui,-apple-system,sans-serif;overflow-x:clip}
 .wrap{max-width:560px;margin:0 auto;padding:0 14px calc(40px + env(safe-area-inset-bottom))}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #2f6df6;outline-offset:2px}
@@ -136,6 +136,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .seg.ty button[data-v=in][aria-pressed=true]{color:var(--in)}.seg.ty button[data-v=out][aria-pressed=true]{color:var(--out)}
 .f{margin-top:14px}.f>label{display:block;font-size:13px;font-weight:800;color:var(--mut);margin-bottom:6px}
 .f input{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--soft);font-size:16px}
+.words{min-height:20px;margin-top:6px;font-size:14px;font-weight:700;color:var(--mut);line-height:1.35}
 .f input.bigi{font-size:28px;font-weight:900;height:62px}
 .cats{display:flex;flex-wrap:wrap;gap:8px}
 .addc{border-style:dashed}
@@ -147,6 +148,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--soft);color:var(--ink)}
 .mg{margin-top:12px}.mg b{display:block;font-size:14px;margin-bottom:8px}
 .mc{display:inline-flex;align-items:center;gap:4px;padding-right:4px}
+.mc .ed{width:auto!important;height:auto!important;border-radius:0!important;color:inherit!important;font:inherit;font-weight:800;font-size:14px;padding:0}
 .mc button{border:0;background:none;width:32px;height:32px;border-radius:50%;color:var(--mut);font-size:14px}
 .emrow{display:flex;gap:10px;align-items:flex-start}
 .f input.emi{width:64px;flex:none;height:56px;font-size:28px;text-align:center;padding:0}
@@ -163,7 +165,7 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;border:1px
   <form class="sh" id="txForm" novalidate>
     <h3 id="txTitle">Yangi yozuv</h3>
     <div class="seg ty" id="fType"><button type="button" data-v="out">Chiqim</button><button type="button" data-v="in">Kirim</button></div>
-    <div class="f"><label for="fAmt">Summa</label><input class="bigi num" id="fAmt" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+    <div class="f"><label for="fAmt">Summa</label><input class="bigi num" id="fAmt" inputmode="decimal" autocomplete="off" placeholder="0"><div class="words" id="fWords" aria-live="polite"></div></div>
     <div class="f"><label>Valyuta</label><div class="seg" id="fCur"><button type="button" data-v="UZS">So'm</button><button type="button" data-v="USD">Dollar ($)</button></div></div>
     <div class="f"><label>Kategoriya</label><div class="cats" id="fCat"></div></div>
     <div class="f"><label for="fDate">Sana</label><input id="fDate" type="date"></div>
@@ -192,12 +194,16 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;border:1px
     <p class="note">Bugungi rasmiy kursni Markaziy bank saytidan ko'ring: <a href="https://cbu.uz/uz/" target="_blank" rel="noopener" style="color:var(--g);font-weight:800">cbu.uz</a> (cbu.uz). Kurs diagramma va umumiy qoldiqni bitta valyutaga aylantirish uchun ishlatiladi; yozuvlarning o'zi kiritilgan valyutada qoladi.</p>
     <div class="row"><button type="button" class="pri" id="sSave">Kursni saqlash</button></div>
     <h3 style="font-size:17px;margin-top:22px">Kategoriyalar</h3>
-    <p class="note">✕ bosib keraksizini o'chiring yoki o'zingizning kategoriyangizni smaylik bilan qo'shing. Eski yozuvlar saqlanib qoladi.</p>
+    <p class="note">Kategoriya nomini bossangiz, smayligi va nomini o'zgartirasiz; ✕ bosib keraksizini o'chirasiz. Eski yozuvlar saqlanib qoladi.</p>
     <div id="catMgr"></div>
     <h3 style="font-size:17px;margin-top:22px">Ma'lumotlarni nusxalash (CSV)</h3>
     <div class="row" style="margin-top:0"><button type="button" id="sCsv">CSV nusxalash (Excel uchun)</button></div>
+    <h3 style="font-size:17px;margin-top:22px">Xavfsizlik</h3>
+    <p class="note">Yozuvlar telefonda AES-256 bilan shifrlangan. Ilova 1 daqiqadan ortiq yopiq tursa, o'zi qulflanadi.</p>
+    <div class="row" style="margin-top:0"><button type="button" id="secLock">🔒 Hozir qulflash</button><button type="button" id="secPin">PIN-kodni o'zgartirish</button></div>
+    <div class="row"><button type="button" class="pri" id="secBio">👆 Barmoq izi / yuz bilan kirish</button></div>
     <h3 style="font-size:17px;margin-top:22px">Zaxira nusxa</h3>
-    <p class="note">Telefon almashtirsangiz yoki ilovani qayta o'rnatsangiz, yozuvlar yo'qolmasligi uchun vaqti-vaqti bilan zaxira faylini saqlab qo'ying (masalan, Telegram'dagi "Saqlangan xabarlar"ga yuboring).</p>
+    <p class="note">Telefon almashtirsangiz yoki ilovani qayta o'rnatsangiz, yozuvlar yo'qolmasligi uchun vaqti-vaqti bilan parolli zaxira faylini saqlab qo'ying (masalan, Telegram'dagi "Saqlangan xabarlar"ga yuboring).</p>
     <div class="row" style="margin-top:0"><button type="button" class="pri" id="bkSave">Zaxira faylini saqlash</button></div>
     <div class="row"><button type="button" id="bkLoad">Zaxiradan tiklash</button></div>
     <input type="file" id="bkFile" accept=".json,application/json" style="display:none">
@@ -205,6 +211,45 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;border:1px
     <textarea id="csvBox" readonly style="display:none;margin-top:10px" aria-label="CSV"></textarea>
     <div class="row"><button type="button" id="sClose">Yopish</button></div>
   </div>
+</div>
+
+<style>
+.lock{position:fixed;inset:0;z-index:50;background:var(--g);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));text-align:center}
+.lock[hidden]{display:none}
+.lock img{width:72px;height:72px;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.lock h2{margin:14px 0 4px;font-size:22px;font-weight:900}
+.lock .lm{min-height:42px;font-size:15px;font-weight:700;opacity:.92;max-width:320px}
+.lock .lm.bad{color:#ffe08a}
+.dots{display:flex;gap:12px;justify-content:center;min-height:18px;margin:10px 0 18px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+.dots i.on{background:#fff}
+.kp{display:grid;grid-template-columns:repeat(3,78px);gap:12px;justify-content:center}
+.kp button{height:64px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;font-weight:800}
+.kp button:active{background:rgba(255,255,255,.32)}
+.kp button.ok{background:#fff;color:var(--gd);font-size:24px}
+.kp button:disabled{opacity:.35}
+.lk-links{display:flex;gap:18px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.lk-links #lkBio{background:#fff;color:var(--gd);text-decoration:none;border-radius:999px;padding:0 18px;font-size:15px;font-weight:900}
+.lk-links button{background:none;border:0;color:#fff;text-decoration:underline;font-weight:700;font-size:14px;min-height:44px}
+</style>
+<div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lkT">
+  <img src="icon-192.png" alt="">
+  <h2 id="lkT">Kirim-chiqim</h2>
+  <div class="lm" id="lkM" aria-live="polite">Yuklanmoqda…</div>
+  <div class="dots" id="lkD" aria-hidden="true"></div>
+  <div class="kp" id="kp"></div>
+  <div class="lk-links"><button type="button" id="lkBio" hidden>👆 Barmoq izi / yuz bilan kirish</button><button type="button" id="lkForgot">PIN-kodni unutdim</button><button type="button" id="lkCancel" hidden>Bekor qilish</button></div>
+</div>
+
+<div class="ov" id="ovPw" role="dialog" aria-modal="true" aria-labelledby="pwT">
+  <form class="sh" id="pwForm" novalidate>
+    <h3 id="pwT">Parol</h3>
+    <p class="note" id="pwN"></p>
+    <div class="f" id="pwF1"><label for="pw1" id="pwL1">Parol</label><input id="pw1" type="password" autocomplete="new-password"></div>
+    <div class="f" id="pwF2"><label for="pw2">Parolni takrorlang</label><input id="pw2" type="password" autocomplete="new-password"></div>
+    <div class="err" id="pwE"></div>
+    <div class="row"><button type="button" id="pwC">Bekor qilish</button><button type="submit" class="pri" id="pwOk">Davom etish</button></div>
+  </form>
 </div>
 
 <div class="toast" id="toast"><span id="toastT"></span><button type="button" id="undo">Qaytarish</button></div>
@@ -217,14 +262,13 @@ const DEFCATS={
   out:[["🛒","Oziq-ovqat"],["🚕","Transport"],["🏠","Uy va kommunal"],["📱","Aloqa va internet"],["💊","Sog'liq"],["👕","Kiyim"],["🎓","Ta'lim"],["🎬","Ko'ngilochar"],["🍽️","Kafe"],["💳","Qarz / kredit"],["📦","Boshqa"]],
   in:[["💼","Ish haqi"],["🏪","Biznes"],["🤝","Sotuv"],["↩️","Qarz qaytdi"],["🎁","Sovg'a"],["💰","Boshqa"]]
 };
-const EMOJI="🛒 🍞 🍽️ ☕ 🍎 🥩 🚕 🚌 ⛽ 🚗 🔧 🏠 💡 🔥 💧 🧾 📱 🌐 💊 🏥 👕 👟 💄 🎓 📚 👶 🎮 🎬 ⚽ 🎉 🎁 ✈️ 🏖️ 🐾 💳 🏦 💰 💵 💼 🏪 🤝 📈 📦 ❤️ ⭐ 🕌".split(' ');
+const EMOJI="🛒 🍞 🥖 🍽️ ☕ 🍵 🍎 🍉 🥩 🍗 🐟 🥛 🧀 🍬 🍰 🍕 🍔 🌯 🍺 🚕 🚌 🚇 ⛽ 🚗 🛞 🔧 🛠️ 🅿️ ✈️ 🚆 🏠 🏢 🛋️ 🛏️ 🧹 🧺 💡 🔥 💧 🗑️ 🧾 📱 💻 🌐 📺 🎧 📷 💊 🏥 🦷 👓 🧴 💄 💇 👕 👖 👗 👟 👠 🧥 🎒 👶 🧸 🍼 🎓 📚 ✏️ 🏫 🎮 🎬 🎵 ⚽ 🏋️ 🎉 🎂 🎁 💐 🏖️ 🏕️ 🕌 🤲 🐾 🐄 🌱 💳 🏦 💰 💵 💸 🪙 💼 🏪 🤝 📈 📉 🧮 📦 🚚 🏗️ 🧱 ❤️ 👨‍👩‍👧 ⭐ 🏷️ ❓".split(' ');
 const PAL=['#5b9bd5','#f08a8a','#7fcf9c','#f6b26b','#b48bd6','#4fc1c1','#e47fb3','#c9b44a','#8aa2c8','#e5534b','#9bbf6a','#a98f7a','#6ca7e8','#d9a3e0'];
 const MON=["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
 const WD=["yakshanba","dushanba","seshanba","chorshanba","payshanba","juma","shanba"];
 const LS='kirimchiqim_v1';
 let st={tx:{},rate:0,cats:null,pending:[]};
-try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&typeof o==='object')st=Object.assign(st,o)}catch(e){}
-const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+let KEY=null,SALT=null;let saveLocal=()=>{};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const catsOf=ty=>(st.cats&&Array.isArray(st.cats[ty])&&st.cats[ty].length)?st.cats[ty]:DEFCATS[ty];
@@ -252,7 +296,7 @@ const apply=op=>op.op==='put'?col.doc('t'+op.t.id).set(op.t)
   :op.op==='del'?col.doc('t'+op.id).delete()
   :col.doc('settings').set({kind:'settings',rate:st.rate||0,cats:JSON.stringify(st.cats||null)});
 function remote(op){}
-function setSync(x){$('#sync').textContent='Yozuvlar shu telefonda saqlanadi'}
+function setSync(x){$('#sync').textContent='Yozuvlar shu telefonda shifrlangan holda saqlanadi 🔒'}
 mode='local';st.pending=[];saveLocal();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -367,9 +411,9 @@ function openTx(type,t,cat){
   $('#fAmt').value=t?String(t.amt):'';$('#fDate').value=t?t.date:(pm==='d'?range()[0]:today());$('#fNote').value=t?(t.note||''):'';
   $('#fErr').textContent='';$('#delRow').style.display=t?'flex':'none';
   setSeg($('#fType'),fT);setSeg($('#fCur'),fC);drawCats();
-  closeOv();$('#ovTx').classList.add('on');setTimeout(()=>$('#fAmt').focus(),50)}
+  closeOv();$('#ovTx').classList.add('on');showWords();setTimeout(()=>$('#fAmt').focus(),50)}
 $('#fType').onclick=e=>{const b=e.target.closest('button');if(!b)return;fT=b.dataset.v;setSeg($('#fType'),fT);drawCats()};
-$('#fCur').onclick=e=>{const b=e.target.closest('button');if(!b)return;fC=b.dataset.v;setSeg($('#fCur'),fC)};
+$('#fCur').onclick=e=>{const b=e.target.closest('button');if(!b)return;fC=b.dataset.v;setSeg($('#fCur'),fC);showWords()};
 $('#fCat').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.add){draft={ed,fT,fC,amt:$('#fAmt').value,date:$('#fDate').value,note:$('#fNote').value};openNew(fT,'tx');return}
   fK=b.dataset.v;drawCats()};
@@ -377,6 +421,15 @@ $('#addIn').onclick=()=>openTx('in');$('#addOut').onclick=()=>openTx('out');
 $('#fCancel').onclick=closeOv;$('#sClose').onclick=closeOv;
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeOv()}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOv()});
+const W1=['','bir','ikki','uch',"to'rt",'besh','olti','yetti','sakkiz',"to'qqiz"],W10=['',"o'n",'yigirma',"o'ttiz",'qirq','ellik','oltmish','yetmish','sakson',"to'qson"],WS=['','ming','million','milliard','trillion'];
+const tri=t=>{const a=[],h=Math.floor(t/100),r=t%100;if(h)a.push(W1[h]+' yuz');if(r>=10)a.push(W10[Math.floor(r/10)]);if(r%10)a.push(W1[r%10]);return a.join(' ')};
+const intWords=n=>{n=Math.floor(n);if(n===0)return 'nol';const g=[];let i=0;while(n>0&&i<WS.length){const t=n%1000;if(t)g.unshift(tri(t)+(WS[i]?' '+WS[i]:''));n=Math.floor(n/1000);i++}return g.join(' ')};
+const amtWords=(v,cur)=>{if(!(v>0)||v>=1e15)return '';let s;
+  if(cur==='USD'){const d=Math.floor(v+1e-9),c=Math.round((v-d)*100);s=intWords(d)+' dollar'+(c?' '+intWords(c)+' sent':'')}
+  else s=intWords(Math.round(v))+" so'm";
+  return s.charAt(0).toUpperCase()+s.slice(1)};
+const showWords=()=>{const el=$('#fWords');if(el)el.textContent=amtWords(parseAmt($('#fAmt').value),fC)};
+$('#fAmt').addEventListener('input',showWords);
 $('#txForm').onsubmit=e=>{e.preventDefault();
   const amt=parseAmt($('#fAmt').value);
   if(!(amt>0)){$('#fErr').textContent="Summani to'g'ri kiriting (0 dan katta son).";return}
@@ -390,32 +443,38 @@ $('#undo').onclick=()=>{if(!lastDel)return;const t=lastDel;lastDel=null;st.tx[t.
 /* ---- yangi kategoriya ---- */
 let ncE='⭐',ncFor='out',ncBack=null;
 const drawPick=()=>{$('#ncPick').innerHTML=EMOJI.map(e=>`<button type="button" data-e="${esc(e)}" aria-pressed="${e===ncE}">${esc(e)}</button>`).join('');$('#ncEmo').value=ncE};
-function openNew(ty,back){ncFor=ty;ncBack=back;ncE='⭐';$('#ncName').value='';$('#ncErr').textContent='';
-  $('#ncTitle').textContent=ty==='in'?'Yangi kirim kategoriyasi':'Yangi chiqim kategoriyasi';drawPick();
+let ncEdit=null;
+function openNew(ty,back,editName){ncFor=ty;ncBack=back;ncEdit=editName||null;const ex=ncEdit?catsOf(ty).find(c=>c[1]===ncEdit):null;
+  ncE=ex?ex[0]:'⭐';$('#ncName').value=ex?ex[1]:'';$('#ncErr').textContent='';
+  $('#ncTitle').textContent=ex?'Kategoriyani tahrirlash':(ty==='in'?'Yangi kirim kategoriyasi':'Yangi chiqim kategoriyasi');$('#ncSave').textContent=ex?'Saqlash':"Qo'shish";drawPick();
   closeOv();$('#ovCat').classList.add('on');setTimeout(()=>$('#ncName').focus(),50)}
 const saveCats=()=>{saveLocal();render();remote({op:'rate'})};
 $('#ncPick').onclick=e=>{const b=e.target.closest('button');if(!b)return;ncE=b.dataset.e;drawPick()};
 $('#ncEmo').oninput=e=>{const v=e.target.value.trim();if(v){ncE=v;$('#ncPick').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.e===v))}};
 const backFromNew=name=>{closeOv();
   if(ncBack==='tx'&&draft){const d=draft;draft=null;openTx(d.fT,d.ed,name||undefined);fC=d.fC;setSeg($('#fCur'),fC);
-    $('#fAmt').value=d.amt;$('#fDate').value=d.date;$('#fNote').value=d.note}
+    $('#fAmt').value=d.amt;$('#fDate').value=d.date;$('#fNote').value=d.note;showWords()}
   else if(ncBack==='set')openSet()};
 $('#ncCancel').onclick=()=>backFromNew(null);
 $('#ncSave').onclick=()=>{const n=$('#ncName').value.trim().replace(/\s+/g,' ');const em=($('#ncEmo').value.trim()||ncE||'🏷️');
   if(!n){$('#ncErr').textContent='Kategoriya nomini yozing.';return}
-  if(catsOf(ncFor).some(c=>c[1].toLowerCase()===n.toLowerCase())){$('#ncErr').textContent='Bunday kategoriya allaqachon bor.';return}
+  if(catsOf(ncFor).some(c=>c[1].toLowerCase()===n.toLowerCase()&&c[1]!==ncEdit)){$('#ncErr').textContent='Bunday kategoriya allaqachon bor.';return}
   st.cats={in:catsOf('in').map(c=>c.slice()),out:catsOf('out').map(c=>c.slice())};
-  const arr=st.cats[ncFor];const bi=arr.findIndex(c=>c[1]==='Boshqa');if(bi>=0)arr.splice(bi,0,[em,n]);else arr.push([em,n]);
+  const arr=st.cats[ncFor];
+  if(ncEdit){const i=arr.findIndex(c=>c[1]===ncEdit);if(i>=0)arr[i]=[em,n];
+    if(n!==ncEdit)for(const t of Object.values(st.tx))if(t.type===ncFor&&t.cat===ncEdit){t.cat=n;remote({op:'put',t})}
+    saveCats();backFromNew(null);return}const bi=arr.findIndex(c=>c[1]==='Boshqa');if(bi>=0)arr.splice(bi,0,[em,n]);else arr.push([em,n]);
   saveCats();backFromNew(n)};
 
 /* ---- sozlamalar ---- */
 const drawMgr=()=>{$('#catMgr').innerHTML=[['out','Chiqim kategoriyalari'],['in','Kirim kategoriyalari']].map(([ty,t])=>
-  `<div class="mg"><b>${t}</b><div class="cats">`+catsOf(ty).map(c=>`<span class="chip mc">${esc(c[0])} ${esc(c[1])}<button type="button" aria-label="${esc(c[1])} ni o'chirish" data-ty="${ty}" data-n="${esc(c[1])}">✕</button></span>`).join('')
+  `<div class="mg"><b>${t}</b><div class="cats">`+catsOf(ty).map(c=>`<span class="chip mc"><button type="button" class="ed" data-edit="${ty}" data-n="${esc(c[1])}" aria-label="${esc(c[1])} ni tahrirlash">${esc(c[0])} ${esc(c[1])}</button><button type="button" aria-label="${esc(c[1])} ni o'chirish" data-ty="${ty}" data-n="${esc(c[1])}">✕</button></span>`).join('')
   +`<button type="button" class="chip addc" data-new="${ty}">+ Qo'shish</button></div></div>`).join('')};
 function openSet(){$('#sRate').value=st.rate>0?String(st.rate):'';$('#csvBox').style.display='none';drawMgr();closeOv();$('#ovSet').classList.add('on')}
 $('#setBtn').onclick=openSet;
 $('#catMgr').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.new){openNew(b.dataset.new,'set');return}
+  if(b.dataset.edit){openNew(b.dataset.edit,'set',b.dataset.n);return}
   const ty=b.dataset.ty,n=b.dataset.n;if(catsOf(ty).length<=1)return;
   st.cats={in:catsOf('in').map(c=>c.slice()),out:catsOf('out').map(c=>c.slice())};
   st.cats[ty]=st.cats[ty].filter(c=>c[1]!==n);saveCats();drawMgr()};
@@ -429,15 +488,156 @@ $('#sCsv').onclick=async()=>{
   setTimeout(()=>$('#sCsv').textContent='CSV nusxalash (Excel uchun)',2500)};
 
 const dl=(name,text,type)=>{const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
-$('#bkSave').onclick=()=>{const d=today();dl('kirim-chiqim-zaxira-'+d+'.json',JSON.stringify({app:'kirim-chiqim',v:1,saved:d,tx:st.tx,rate:st.rate,cats:st.cats}),'application/json');
-  $('#bkMsg').textContent="Zaxira fayli Yuklanmalar (Download) papkasiga saqlandi."};
+
+/* ===== Xavfsizlik: ma'lumot kaliti (DEK) AES-256-GCM; DEK PIN (PBKDF2) va biometrika (WebAuthn PRF) bilan o'raladi ===== */
+const ENC=LS+'_enc',FAIL=LS+'_fail',ITER=310000;
+const hasCrypto=!!(window.crypto&&crypto.subtle&&window.isSecureContext);
+const hasBio=hasCrypto&&!!(window.PublicKeyCredential&&navigator.credentials);
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function derive(secret,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function enc(key,bytes){const iv=rnd(12);return {iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes))}}
+async function dec(key,box){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},key,unb64(box.ct)))}
+const encJSON=async(key,o)=>enc(key,new TextEncoder().encode(JSON.stringify(o)));
+const decJSON=async(key,b)=>JSON.parse(new TextDecoder().decode(await dec(key,b)));
+const importDek=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+let RAW=null,META=null;   // RAW: ochilgan DEK baytlari (faqat ochiq holatda xotirada)
+const readBox=()=>{try{return JSON.parse(lsGet(ENC)||'null')}catch(e){return null}};
+let saveChain=Promise.resolve();
+async function doSave(){if(!KEY||!META)return;const d=await encJSON(KEY,{tx:st.tx,rate:st.rate,cats:st.cats});lsSet(ENC,JSON.stringify(Object.assign({},META,{d})))}
+saveLocal=()=>{if(!KEY)return;saveChain=saveChain.then(doSave).catch(()=>{})};
+const writeMeta=()=>{const b=readBox();lsSet(ENC,JSON.stringify(Object.assign({},b||{},META)))};
+async function wrapPin(p){const salt=rnd(16);const k=await derive(p,salt,ITER);META.salt=b64(salt);META.it=ITER;META.wp=await enc(k,RAW)}
+
+/* --- biometrika (barmoq izi / yuz) --- */
+async function prfKey(credId,prfSalt,create){
+  const ext={prf:{eval:{first:prfSalt}}};let res;
+  if(create){
+    const cred=await navigator.credentials.create({publicKey:{rp:{name:'Kirim-chiqim'},user:{id:rnd(16),name:'kirim-chiqim',displayName:'Kirim-chiqim daftari'},
+      challenge:rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],timeout:60000,
+      authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'preferred',userVerification:'required'},extensions:ext}});
+    const r=cred.getClientExtensionResults();if(!r.prf||r.prf.enabled===false)throw new Error('noprf');
+    credId=new Uint8Array(cred.rawId);if(r.prf.results&&r.prf.results.first)res=r.prf.results.first}
+  if(!res){const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:credId}],userVerification:'required',timeout:60000,extensions:ext}});
+    const r=a.getClientExtensionResults();if(!r.prf||!r.prf.results||!r.prf.results.first)throw new Error('noprf');res=r.prf.results.first}
+  const h=await crypto.subtle.importKey('raw',res,'HKDF',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:new TextEncoder().encode('kirim-chiqim-bio')},h,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  return {key,credId}}
+async function enableBio(){if(!RAW)return;
+  try{const s=rnd(32);const {key,credId}=await prfKey(null,s,true);META.wb={id:b64(credId),s:b64(s),w:await enc(key,RAW)};writeMeta();drawSec();toast('Barmoq izi / yuz bilan kirish yoqildi')}
+  catch(e){toast(e&&e.message==='noprf'?"Bu telefon biometrik shifrlashni qo'llab-quvvatlamaydi":"Yoqilmadi: bekor qilindi yoki xatolik")}}
+function disableBio(){if(!META)return;delete META.wb;const b=readBox();if(b){delete b.wb;lsSet(ENC,JSON.stringify(b))}drawSec();toast("Biometrik kirish o'chirildi")}
+async function bioUnlock(){const b=readBox();if(!b||!b.wb||busy)return;busy=true;lkMsg('Barmoq izi yoki yuzni tasdiqlang…');
+  try{const {key}=await prfKey(unb64(b.wb.id),unb64(b.wb.s),false);const raw=await dec(key,b.wb.w);await finishUnlock(raw,b)}
+  catch(e){lkMsg('Biometrik kirish bajarilmadi. PIN-kodni kiriting.',true)}busy=false}
+
+/* --- qulf ekrani --- */
+let lkMode='',pin='',pin1='',busy=false;
+const lkMsg=(t,bad)=>{const m=$('#lkM');m.textContent=t;m.classList.toggle('bad',!!bad)};
+const drawDots=()=>{$('#lkD').innerHTML=Array.from({length:Math.max(6,pin.length)},(_,i)=>`<i class="${i<pin.length?'on':''}"></i>`).join('')};
+$('#kp').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','✓'].map(k=>`<button type="button" data-k="${k}" ${k==='✓'?'class="ok" aria-label="Tasdiqlash"':k==='⌫'?'aria-label="O\'chirish"':''}>${k}</button>`).join('');
+function showLock(mode,msg){lkMode=mode;pin='';drawDots();closeOv();
+  $('#lkT').textContent=mode.startsWith('create')?'PIN-kod yarating':mode.startsWith('ch')?'PIN-kodni o\'zgartirish':'Kirim-chiqim';
+  lkMsg(msg||'');$('#lkForgot').hidden=mode!=='unlock';$('#lkCancel').hidden=!mode.startsWith('ch');
+  const b=readBox();$('#lkBio').hidden=!(mode==='unlock'&&b&&b.wb&&hasBio);$('#lock').hidden=false}
+const hideLock=()=>{$('#lock').hidden=true;lkMode=''};
+const failInfo=()=>{try{return JSON.parse(lsGet(FAIL)||'{"n":0,"until":0}')}catch(e){return {n:0,until:0}}};
+async function finishUnlock(raw,b){KEY=await importDek(raw);RAW=raw;META={v:2,it:b.it,salt:b.salt,wp:b.wp};if(b.wb)META.wb=b.wb;
+  const data=b.d?await decJSON(KEY,b.d):{};lsSet(FAIL,'{"n":0,"until":0}');
+  st.tx=data.tx||{};st.rate=+data.rate||0;st.cats=data.cats||null;hideLock();render()}
+async function submitPin(){if(busy)return;const p=pin;
+  if(lkMode!=='unlock'&&lkMode!=='ch_old'&&p.length<6){lkMsg('PIN-kod kamida 6 ta raqam bo\'lishi kerak.',true);return}
+  if(p.length<4){lkMsg('PIN-kodni kiriting.',true);return}
+  if(lkMode==='create1'||lkMode==='ch_new1'){pin1=p;showLock(lkMode==='create1'?'create2':'ch_new2','PIN-kodni yana bir marta kiriting');return}
+  if(lkMode==='create2'||lkMode==='ch_new2'){
+    if(p!==pin1){showLock(lkMode==='create2'?'create1':'ch_new1','PIN-kodlar mos kelmadi. Qaytadan yarating.');return}
+    busy=true;lkMsg('Shifrlanmoqda…');const was=lkMode;
+    try{if(was==='create2'){RAW=rnd(32);KEY=await importDek(RAW);META={v:2}}
+      await wrapPin(p);await doSave();try{localStorage.removeItem(LS)}catch(e){}
+      hideLock();render();if(was==='ch_new2')toast('PIN-kod o\'zgartirildi');else if(hasBio)setTimeout(()=>offerBio(),400)}
+    catch(e){lkMsg('Xatolik: shifrlab bo\'lmadi.',true)}busy=false;return}
+  if(lkMode==='unlock'||lkMode==='ch_old'){
+    const fi=failInfo();if(Date.now()<fi.until){lkMsg(`Ko'p xato urinish. ${Math.ceil((fi.until-Date.now())/1000)} soniyadan keyin qayta urinib ko'ring.`,true);pin='';drawDots();return}
+    busy=true;lkMsg('Tekshirilmoqda…');
+    try{const b=readBox();const k=await derive(p,unb64(b.salt),b.it||ITER);const raw=await dec(k,b.wp);
+      if(lkMode==='unlock'){busy=false;await finishUnlock(raw,b);return}
+      lsSet(FAIL,'{"n":0,"until":0}');busy=false;showLock('ch_new1','Yangi PIN-kodni kiriting (kamida 6 raqam)');return}
+    catch(e){const n=fi.n+1;const wait=n>=5?Math.min(30000*2**(n-5),900000):0;lsSet(FAIL,JSON.stringify({n,until:Date.now()+wait}));
+      pin='';drawDots();lkMsg(wait?`Noto'g'ri PIN. ${Math.round(wait/1000)} soniya kuting.`:`Noto'g'ri PIN-kod. (${n}-urinish)`,true)}
+    busy=false}}
+$('#kp').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const k=b.dataset.k;
+  if(k==='⌫')pin=pin.slice(0,-1);else if(k==='✓'){submitPin();return}else if(pin.length<12)pin+=k;drawDots()};
+document.addEventListener('keydown',e=>{if($('#lock').hidden)return;if(/^[0-9]$/.test(e.key)&&pin.length<12){pin+=e.key;drawDots()}else if(e.key==='Backspace'){pin=pin.slice(0,-1);drawDots()}else if(e.key==='Enter')submitPin()});
+$('#lkCancel').onclick=()=>{hideLock()};
+$('#lkBio').onclick=()=>bioUnlock();
+function lockNow(){KEY=null;RAW=null;META=null;st.tx={};st.rate=0;st.cats=null;openG.clear();render();showLock('unlock','PIN-kodni kiriting')}
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();saveLocal()}
+  else if(KEY&&hiddenAt&&Date.now()-hiddenAt>60000){lockNow();const b=readBox();if(b&&b.wb&&hasBio)bioUnlock()}});
+
+/* --- parol / tasdiq oynasi --- */
+let pwRes=null;
+function askPw(title,note,confirm,plain){return new Promise(res=>{pwRes=res;$('#pwT').textContent=title;$('#pwN').textContent=note;
+  $('#pw1').value='';$('#pw2').value='';$('#pwE').textContent='';$('#pwF2').style.display=confirm?'':'none';$('#pwForm').dataset.c=confirm?'1':'';
+  $('#pw1').type=plain?'text':'password';$('#pwL1').textContent=plain?'Tasdiqlash so\'zi':confirm?'Parol (kamida 6 belgi)':'Parol';$('#pwF1').style.display=plain===2?'none':'';
+  $('#ovPw').classList.add('on');if(plain!==2)setTimeout(()=>$('#pw1').focus(),50)})}
+$('#pwForm').onsubmit=e=>{e.preventDefault();const a=$('#pwF1').style.display==='none'?'ok':$('#pw1').value,c=$('#pwForm').dataset.c;
+  if(c&&a.length<6){$('#pwE').textContent='Parol kamida 6 belgidan iborat bo\'lsin.';return}
+  if(c&&a!==$('#pw2').value){$('#pwE').textContent='Parollar mos kelmadi.';return}
+  if(!a){$('#pwE').textContent='Maydonni to\'ldiring.';return}
+  $('#ovPw').classList.remove('on');const r=pwRes;pwRes=null;r&&r(a)};
+$('#pwC').onclick=()=>{$('#ovPw').classList.remove('on');const r=pwRes;pwRes=null;r&&r(null)};
+async function offerBio(){const a=await askPw('Barmoq izi yoki yuz bilan kirish','Keyingi safar PIN-kod o\'rniga barmoq izi yoki yuz bilan kirishni yoqasizmi? (PIN-kod baribir zaxira sifatida ishlaydi.)',false,2);if(a)enableBio()}
+
+/* --- unutilgan PIN --- */
+$('#lkForgot').onclick=async()=>{
+  $('#lock').hidden=true;
+  const a=await askPw("PIN-kodni unutdingizmi?","Shifrlangan yozuvlarni PIN-kodsiz ochib bo'lmaydi. Davom etsangiz, shu telefondagi BARCHA yozuvlar o'chiriladi; keyin yangi PIN yaratib, zaxira faylidan tiklashingiz mumkin. Tasdiqlash uchun katta harflar bilan O'CHIRISH deb yozing.",false,1);
+  if(a===null){showLock('unlock','PIN-kodni kiriting');return}
+  if(a.trim()!=="O'CHIRISH"){showLock('unlock',"Tasdiqlanmadi: hech narsa o'chirilmadi.");return}
+  try{localStorage.removeItem(ENC);localStorage.removeItem(FAIL)}catch(e){}
+  st.tx={};st.rate=0;st.cats=null;render();
+  showLock('create1',"Yozuvlar o'chirildi. Yangi PIN-kod yarating (kamida 6 raqam).")};
+
+/* --- zaxira (parol bilan shifrlangan) --- */
+$('#bkSave').onclick=async()=>{
+  const pw=await askPw('Zaxira uchun parol',"Zaxira fayli shu parol bilan shifrlanadi. Parolni unutsangiz, faylni ochib bo'lmaydi — uni yozib qo'ying.",true);
+  openSet();if(!pw)return;$('#bkMsg').textContent='Shifrlanmoqda…';
+  try{const salt=rnd(16);const key=await derive(pw,salt,ITER);const box=await encJSON(key,{tx:st.tx,rate:st.rate,cats:st.cats});const d=today();
+    dl('kirim-chiqim-zaxira-'+d+'.json',JSON.stringify({app:'kirim-chiqim',enc:2,saved:d,it:ITER,salt:b64(salt),iv:box.iv,ct:box.ct}),'application/json');
+    $('#bkMsg').textContent="Shifrlangan zaxira fayli Yuklanmalar (Download) papkasiga saqlandi."}
+  catch(e){$('#bkMsg').textContent="Zaxirani saqlab bo'lmadi."}};
 $('#bkLoad').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const o=JSON.parse(await f.text());if(!o||o.app!=='kirim-chiqim'||typeof o.tx!=='object')throw 0;
-    const n=Object.keys(o.tx).length;const cur=Object.keys(st.tx).length;
-    st.tx=Object.assign({},st.tx,o.tx);if(o.rate>0)st.rate=o.rate;if(o.cats&&o.cats.in&&o.cats.out)st.cats=o.cats;saveLocal();render();
-    $('#bkMsg').textContent=`Tiklandi: fayldagi ${n} ta yozuv qo'shildi (avval ${cur} ta bor edi, takrorlanganlari bittaga birlashtirildi).`}
-  catch(err){$('#bkMsg').textContent='';$('#bkMsg').insertAdjacentHTML('beforeend','<span style="color:var(--out)">Bu fayl kirim-chiqim zaxira fayli emas.</span>')}};
+  const bad=t=>{$('#bkMsg').textContent='';const s=document.createElement('span');s.style.color='var(--out)';s.textContent=t;$('#bkMsg').appendChild(s)};
+  let o;try{o=JSON.parse(await f.text());if(!o||o.app!=='kirim-chiqim')throw 0}catch(err){bad('Bu fayl kirim-chiqim zaxira fayli emas.');return}
+  let data=o;
+  if(o.enc){const pw=await askPw('Zaxira paroli','Zaxira faylini saqlashda qo\'ygan parolingizni kiriting.',false);openSet();if(!pw)return;
+    $('#bkMsg').textContent='Ochilmoqda…';
+    try{data=await decJSON(await derive(pw,unb64(o.salt),o.it||ITER),o)}catch(err){bad("Parol noto'g'ri yoki fayl buzilgan.");return}}
+  if(typeof data.tx!=='object'||!data.tx){bad('Faylda yozuvlar topilmadi.');return}
+  const n=Object.keys(data.tx).length,cur=Object.keys(st.tx).length;
+  st.tx=Object.assign({},st.tx,data.tx);if(data.rate>0)st.rate=data.rate;if(data.cats&&data.cats.in&&data.cats.out)st.cats=data.cats;saveLocal();render();
+  $('#bkMsg').textContent=`Tiklandi: fayldagi ${n} ta yozuv qo'shildi (avval ${cur} ta bor edi).`};
+
+/* --- sozlamalardagi xavfsizlik tugmalari --- */
+function drawSec(){const on=!!(META&&META.wb);$('#secBio').textContent=on?"Barmoq izi / yuzni o'chirish":'👆 Barmoq izi / yuz bilan kirish';$('#secBio').hidden=!hasBio}
+$('#secBio').onclick=()=>{META&&META.wb?disableBio():enableBio()};
+$('#secLock').onclick=()=>lockNow();
+$('#secPin').onclick=()=>showLock('ch_old','Hozirgi PIN-kodni kiriting');
+$('#setBtn').addEventListener('click',drawSec);
+function toast(t){$('#toastT').textContent=t;$('#undo').style.display='none';$('#toast').classList.add('on');clearTimeout(undoT);undoT=setTimeout(()=>{$('#toast').classList.remove('on');$('#undo').style.display=''},3000)}
+
+/* --- ishga tushish --- */
+(function boot(){
+  if(!hasCrypto){lkMsg("Xavfsiz rejim ishlamadi: ilovani https manzil orqali yoki o'rnatilgan ilova sifatida oching.",true);$('#kp').style.display='none';$('#lkForgot').hidden=true;$('#lkBio').hidden=true;return}
+  let legacy=null;try{legacy=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+  const b=readBox();
+  if(b&&b.wp){showLock('unlock','PIN-kodni kiriting');if(b.wb&&hasBio)bioUnlock();return}
+  if(legacy&&legacy.tx){st.tx=legacy.tx;st.rate=+legacy.rate||0;st.cats=legacy.cats||null}
+  showLock('create1',(legacy&&legacy.tx&&Object.keys(legacy.tx).length?`Avvalgi ${Object.keys(legacy.tx).length} ta yozuvingiz shifrlanadi. `:'')+'Ilovani himoyalash uchun PIN-kod yarating (kamida 6 raqam).')})();
 
 render();
 }
